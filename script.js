@@ -51,4 +51,24 @@ function generateSymbol(){
     return symbols.charAt(randNum);
 }
 
-function 
+function calcStrength(){
+    let hasUpper=false;
+    let hasLower=false;
+    let hasNum=false;
+    let hasSym=false;
+    if(upperCaseCheck.checked) hasUpper=true;
+    if(lowerCaseCheck.checked) hasLower=true;
+    if(numbersCheck.checked) hasNum=true;
+    if(symbolsCheck.checked) hasSym=true;
+
+    if(hasUpper && hasLower && (hasNum || hasSym) && passwordLength>=8){
+        setIndicator("#0f0");
+    }
+    else if((hasLower || hasUpper) && (hasNum || hasSym) && passwordLength>=6)
+    {
+       setIndicator("#ff0");
+    }
+    else{
+        setIndicator("#f00");
+    }
+}
