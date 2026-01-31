@@ -4,18 +4,18 @@ const passwordDisplay = document.querySelector("[data-passwordDisplay]");
 const copyMsg = document.querySelector("[data-copyMsg]");
 const copyBtn = document.querySelector("[data-copy]");
 const upperCaseCheck = document.querySelector("#uppercase");
-const lowercaseCheck = document.querySelector("lowercase");
-const numberCheck = document.querySelector("#numbers");
+const lowerCaseCheck = document.querySelector("#lowercase");
+const numbersCheck = document.querySelector("#numbers");
 const symbolsCheck = document.querySelector("#symbols");
-const indicator = document.querySelector("data-indicator");
-const generators = document.querySelector(".generateButton");
-const allCheckBox = document.querySelector("input[type=checkbox]");
+const indicator = document.querySelector("[data-indicator]");
+const generateBtn = document.querySelector(".generateButton");
+const allCheckBox = document.querySelectorAll("input[type=checkbox]");
 const symbols="~!`#$%^&*()_+-=[]{};':,./<>?";
 
 
 let password="";
 let passwordLength=10;
-let checkCount=1;
+let checkCount=0;
 handleSlider();
 //set strength circle color to grey
 
@@ -72,3 +72,125 @@ function calcStrength(){
         setIndicator("#f00");
     }
 }
+
+async function copyContent(){
+     try{
+        await navigator.clipboard.writeText(passwordDisplay.value);
+        copyMsg.innerText="copied";
+     }
+     catch(e){
+        copyMsg.innerText="Failed"
+     }
+     copyMsg.classList.add("active");
+
+     setTimeout(()=>{
+        copyMsg.classList.remove("active");
+     },2000);
+}
+
+function shufflePassword(array){
+    // fisher yates method used to shuffle array
+    for(let i=array.length-1; i>0; i--){
+        const j = Math.floor(Math.random()*(i+1));
+        const temp = array[i];
+        array[i] = array[j];
+        array[j] = temp;
+    }
+    let str = "";
+    array.forEach((el) => (str +=el ));
+    return str;
+}
+
+function handleCheckBoxChange(){
+    checkCount=0;
+    allCheckBox.forEach((checkbox) => {
+        if(checkbox.checked){
+            checkCount++;
+        } 
+    });
+    if(passwordLength < checkCount){
+        passwordLength=checkCount;
+        handleSlider();
+    }
+}
+allCheckBox.forEach((checkbox) => {
+    checkbox.addEventListener("change", handleCheckBoxChange);
+});
+
+
+inputSlider.addEventListener('input',(e) =>{
+    passwordLength=e.target.value;
+    handleSlider();
+})
+
+copyBtn.addEventListener('click',() => {
+    if(passwordDisplay.value)
+        copyContent();
+} )
+
+generateBtn.addEventListener('click',() =>{
+    // non of the checkbox are selected
+    if(checkCount == 0) return;
+
+    if(passwordLength < checkCount) {
+        passwordLength = checkCount;
+        handleSlider();
+    }
+    // find the new password logic
+
+    // first remove old password
+    password = "";
+    
+    // put the stuff mentioned by the checkboxes
+
+    // if(upperCaseCheck.checked){
+    //     password += generateUpperCase();
+    // }
+    // if(lowerCaseCheck.checked){
+    //     password += generateLowerCase();
+    // }
+    // if(numbersCheck.checked){
+    //     password += generateRandomNumber();
+    // }
+    // if(symbols.checked){
+    //     password += generateSymbol();
+    // }
+
+    let funcArr=[];
+
+    if(upperCaseCheck.checked)
+        funcArr.push(generateUpperCase);
+    
+    if(lowerCaseCheck.checked)
+        funcArr.push(generateLowerCase)
+    
+    if(numbersCheck.checked)
+        funcArr.push(generateRandomNumber)
+    
+    if(symbolsCheck.checked)
+        funcArr.push(generateSymbol)
+    
+
+    // compulsory additions
+    for(let i=0; i<funcArr.length; i++){
+        password += funcArr[i]();
+    }
+
+
+    //remaining addition
+    for(let i=0; i<passwordLength-funcArr.length; i++){
+        let randIndex = getRndInteger(0,funcArr.length);
+        password += funcArr[randIndex]();
+    }
+
+
+    // shuffle the password
+    password = shufflePassword(Array.from(password));
+
+    // show in UI
+    passwordDisplay.value = password;
+
+    //calculate strength 
+    calcStrength();
+
+ });
